@@ -1,0 +1,8 @@
+
+sources:
+  - name: demo
+    database: enfuce_raw  
+    schema: demo
+    tables:
+      - name: ae_case_cards
+      - name: ae_case_contracts
