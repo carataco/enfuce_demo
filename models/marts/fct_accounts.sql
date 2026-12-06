@@ -16,7 +16,7 @@ with accounts as (
         is_account_active,
         loaded_at,
         current_timestamp() as dbt_updated_at
-    from {{ ref('accounts_stg') }}
+    from {{ ref('stg_accounts') }}
 
 )
 
