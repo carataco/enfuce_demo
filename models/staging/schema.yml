@@ -1,12 +1,12 @@
 version: 2
 
 models:
-  - name: cards_stg
+  - name: stg_cards
     description: >
       Source-aligned overview of cards per customer, including card statuses, with standarized
       column names and data types. One row per card.
 
-  - name: accounts_stg
+  - name: stg_accounts
     description: >
       Source-aligned overview of accounts per customer, including account statuses, with standarized
       column names and data types. One row per card.

@@ -19,7 +19,7 @@ with cards as (
         account_id,
         loaded_at,
         current_timestamp() as dbt_updated_at
-    from {{ ref('cards_stg') }}
+    from {{ ref('stg_cards') }}
 
 )
 

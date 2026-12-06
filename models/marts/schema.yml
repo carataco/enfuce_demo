@@ -1,6 +1,6 @@
 version: 2
 
 models:
-  - name: cards_fct
+  - name: fct_cards
 
-  - name: accounts_fct
+  - name: fct_accounts
