@@ -1,10 +1,10 @@
 
-with contracts as (
+with accounts as (
     select 
         {{ dbt_utils.generate_surrogate_key(['account_id', 'start_date']) }} as account_status_key,
         lower(trim(account_id::varchar)) as account_id,
-        end_date,
-        start_date,
+        end_date as status_end_date,
+        start_date as status_start_date,
         account_status,
         case
             when end_date = '2100-01-04' then true
@@ -14,7 +14,7 @@ with contracts as (
             when lower(account_status) = 'account ok' then true
             when lower(account_status) = 'account closed' then false
             else null
-        end as is_account_open,
+        end as is_account_active,
         loaded_at
     from {{ source('demo', 'ae_case_contracts') }}
 
@@ -22,4 +22,4 @@ with contracts as (
 )
 
 select *
-from contracts
+from accounts
