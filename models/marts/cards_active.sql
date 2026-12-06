@@ -6,7 +6,7 @@
 
 with accounts_closed as (
     select account_id, status_start_date as account_status_start_date
-    from {{ ref('fct_accounts') }}
+    from {{ ref('dim_accounts') }}
     where is_account_active = false
 ),
 
