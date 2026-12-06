@@ -35,7 +35,6 @@ cards_effective_to_boundary as (
     from cards_not_closed_w_account_closed c
     join accounts_closed a
     on c.account_id = a.account_id
-    -- where account_status_start_date > card_first_start_date -- filter out accounts that closed before the card was activated
     qualify row_number() over(partition by a.account_id order by account_status_start_date asc) = 1
 ),
 
@@ -47,6 +46,7 @@ unioned_cards as (
         effective_to,
         is_effective_to_inferred
     from cards_effective_to_boundary
+    where effective_to > effective_from -- filter out accounts that closed before the card was activated
     union all
     select
         card_id,
