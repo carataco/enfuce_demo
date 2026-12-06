@@ -46,7 +46,7 @@ unioned_cards as (
         effective_to,
         is_effective_to_inferred
     from cards_effective_to_boundary
-    where effective_to > effective_from -- filter out accounts that closed before the card was activated
+    where effective_to >= effective_from -- filter out accounts that closed before the card was activated
     union all
     select
         card_id,
