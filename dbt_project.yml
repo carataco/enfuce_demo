@@ -37,13 +37,11 @@ clean-targets:         # directories to be removed by `dbt clean`
 
 models:
   enfuce_demo:
+    +grants:
+      select: ['enfuce_role']
     # Applies to all files under models/example/
     staging:
       +schema: staging
-      +materialized: view
-
-    intermediate:
-      +schema: intermediate
       +materialized: view
 
     marts:
