@@ -2,7 +2,9 @@
 
 {{
     config(
-        materialized='incremental'
+        materialized='incremental',
+        unique_key = 'card_status_key',
+        merge_update_columns = ['end_date', 'is_active', 'customer'],
     )
 }}
 

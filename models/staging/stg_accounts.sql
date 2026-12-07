@@ -1,7 +1,7 @@
 
 with accounts as (
     select 
-        {{ dbt_utils.generate_surrogate_key(['account_id', 'start_date']) }} as account_status_key,
+        {{ dbt_utils.generate_surrogate_key(['account_id', 'start_date', 'account_status']) }} as account_status_key,
         lower(trim(account_id::varchar)) as account_id,
         end_date as status_end_date,
         start_date as status_start_date,
@@ -18,7 +18,7 @@ with accounts as (
         loaded_at
     from {{ source('demo', 'ae_case_contracts') }}
 
-    qualify row_number() over(partition by account_status_key order by loaded_at desc) = 1
+    qualify row_number() over(partition by account_status_key order by end_date desc) = 1
 )
 
 select *

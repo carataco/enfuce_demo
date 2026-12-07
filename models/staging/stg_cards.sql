@@ -2,7 +2,7 @@
 
 with cards as (
     select
-        {{ dbt_utils.generate_surrogate_key(['card_id', 'start_date']) }} as card_status_key,
+        {{ dbt_utils.generate_surrogate_key(['card_id', 'start_date', 'card_status']) }} as card_status_key,
         card_id,
         end_date,
         start_date,
@@ -24,7 +24,7 @@ with cards as (
     where loaded_at::date >= dateadd(day, -{{ last_n_days }}, current_date())
     {% endif %}
 
-    qualify row_number() over(partition by card_status_key order by loaded_at desc) = 1
+    qualify row_number() over(partition by card_status_key order by end_date desc) = 1
 )
 
 select *
