@@ -73,8 +73,6 @@ unit_tests:
         - {card_status_key: K4, card_id: C4, effective_from: '2025-05-05', effective_to: '2100-01-03', is_effective_to_inferred: false}
 
 
-##########################
-
 
   - name: test_cards_active_invalid_creation
     model: cards_active

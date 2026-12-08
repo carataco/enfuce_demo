@@ -3,6 +3,9 @@ version: 2
 unit_tests:
   - name: test_monthly_active_cards_month_end
     model: monthly_active_cards
+    versions:
+      include:
+        - 2
 
     given:
       - input: ref('cards_active')
@@ -31,7 +34,7 @@ unit_tests:
 
     expect:
       rows:
-        - {invoice_month: '2025-01-01', customer: Customer A, active_cards: 2}
+        - {invoice_month: '2025-01-01', customer: Customer A, active_cards: 3}
         - {invoice_month: '2025-02-01', customer: Customer A, active_cards: 1}
         - {invoice_month: '2025-03-01', customer: Customer A, active_cards: 0}
         - {invoice_month: '2025-02-01', customer: Customer B, active_cards: 1}
