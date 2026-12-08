@@ -16,6 +16,10 @@ models:
   - name: dim_accounts
 
   - name: monthly_active_cards
+    latest_version: 2
+    versions:
+      - v: 1
+      - v: 2
 
   - name: cards_active
     data_tests:

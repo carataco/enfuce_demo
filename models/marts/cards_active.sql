@@ -63,7 +63,6 @@ corrected_cards as (
     from cards c
     join card_account_closure a
     on c.card_id = a.card_id
-    and c.account_id = a.account_id
     where c.is_active = true
 )
 

@@ -6,7 +6,8 @@
 
 with cards as (
     select *
-    from {{ ref('cards_active') }}
+    from {{ ref('fct_cards') }}
+    where is_active = true
 ),
 
 months as (
@@ -23,7 +24,6 @@ customers as (
         customer,
         min(start_date) as customer_first_date
     from {{ ref('fct_cards') }}
-    where customer is not null
     group by customer
 ),
 
@@ -34,11 +34,11 @@ monthly_active_cards as (
         count(distinct c.card_id) as active_cards
     from months m
     join customers cu
-        on m.month_end >= cu.customer_first_date
+    on m.month_end >= cu.customer_first_date
     left join cards c
-        on cu.customer = c.customer
-        and m.month_end between
-            c.effective_from and c.effective_to
+    on cu.customer = c.customer
+    and c.start_date <= m.month_end
+    and c.end_date >= m.month_start
     group by all
 )
 
