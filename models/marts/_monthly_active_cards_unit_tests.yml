@@ -1,0 +1,40 @@
+version: 2
+
+unit_tests:
+  - name: test_monthly_active_cards_month_end
+    model: monthly_active_cards
+
+    given:
+      - input: ref('cards_active')
+        rows:
+          - {card_id: C1, customer: Customer A, effective_from: '2025-01-01', effective_to: '2025-01-31'}
+          - {card_id: C2, customer: Customer A, effective_from: '2025-01-31', effective_to: '2025-02-28'}
+          - {card_id: C3, customer: Customer A, effective_from: '2025-01-01', effective_to: '2025-01-30'}
+          - {card_id: C2, customer: Customer A, effective_from: '2025-02-01', effective_to: '2025-02-28'}
+          - {card_id: C4, customer: Customer B, effective_from: '2025-02-01', effective_to: '2100-01-03'}
+
+      - input: ref('fct_cards')
+        rows:
+          - {card_id: C1, customer: Customer A, start_date: '2025-01-01'}
+          - {card_id: C2, customer: Customer A, start_date: '2025-01-31'}
+          - {card_id: C3, customer: Customer A, start_date: '2025-01-01'}
+          - {card_id: C4, customer: Customer B, start_date: '2025-02-01'}
+          - {card_id: C5, customer: Customer C, start_date: '2025-02-01'}
+
+      - input: ref('dim_calendar')
+        rows:
+          - {month_start: '2025-01-01', month_end: '2025-01-31', is_month_end: true}
+          - {month_start: '2025-02-01', month_end: '2025-02-28', is_month_end: true}
+          - {month_start: '2025-03-01', month_end: '2025-03-31', is_month_end: true}
+          - {month_start: '2025-03-01', month_end: '2025-03-31', is_month_end: false}
+          - {month_start: '2099-12-01', month_end: '2099-12-31', is_month_end: true}
+
+    expect:
+      rows:
+        - {invoice_month: '2025-01-01', customer: Customer A, active_cards: 2}
+        - {invoice_month: '2025-02-01', customer: Customer A, active_cards: 1}
+        - {invoice_month: '2025-03-01', customer: Customer A, active_cards: 0}
+        - {invoice_month: '2025-02-01', customer: Customer B, active_cards: 1}
+        - {invoice_month: '2025-03-01', customer: Customer B, active_cards: 1}
+        - {invoice_month: '2025-02-01', customer: Customer C, active_cards: 0}
+        - {invoice_month: '2025-03-01', customer: Customer C, active_cards: 0}

@@ -9,21 +9,12 @@ with cards as (
     from {{ ref('cards_active') }}
 ),
 
-reporting_boundary as (
-    select
-        min(start_date) as reporting_start_date
-    from {{ ref('fct_cards') }}
-),
-
 months as (
     select
         month_start,
         month_end
     from {{ ref('dim_calendar') }}
-    cross join reporting_boundary
-
     where is_month_end = true
-    and month_end >= reporting_start_date
     and month_end < current_date()
 ),
 

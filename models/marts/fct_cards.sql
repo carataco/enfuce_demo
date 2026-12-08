@@ -27,8 +27,3 @@ with cards as (
 
 select *
 from cards
-
-{% if is_incremental() %}
-where loaded_at::date >  dateadd(day, -{{ last_n_days }}, current_date())
-and card_status_key not in (select card_status_key from {{ this }})
-{% endif %}
