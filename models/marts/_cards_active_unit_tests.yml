@@ -1,0 +1,122 @@
+version: 2
+
+unit_tests:
+  - name: test_cards_active_normal_validity
+    model: cards_active
+
+    given:
+      - input: ref('fct_cards')
+        rows:
+          - {card_status_key: K1, card_id: C1, account_id: A1, customer: Customer A, start_date: '2025-01-01', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K2, card_id: C2, account_id: A2, customer: Customer A, start_date: '2025-01-01', end_date: '2025-01-19', is_active: true}
+          - {card_status_key: K3, card_id: C2, account_id: A2, customer: Customer A, start_date: '2025-01-20', end_date: '2100-01-03', is_active: false}
+          - {card_status_key: K4, card_id: C3, account_id: A2, customer: Customer A, start_date: '2025-01-01', end_date: '2025-01-31', is_active: true}
+          - {card_status_key: K5, card_id: C3, account_id: A2, customer: Customer A, start_date: '2025-02-01', end_date: '2100-01-03', is_active: false}
+
+      - input: ref('dim_accounts')
+        rows:
+          - {account_id: A1, status_start_date: '2024-01-01', status_end_date: '2100-01-04', is_account_active: true}
+          - {account_id: A2, status_start_date: '2024-01-01', status_end_date: '2025-01-31', is_account_active: true}
+          - {account_id: A2, status_start_date: '2025-02-01', status_end_date: '2100-01-04', is_account_active: false}
+
+    expect:
+      rows:
+        - {card_status_key: K1, card_id: C1, effective_from: '2025-01-01', effective_to: '2100-01-03', is_effective_to_inferred: false}
+        - {card_status_key: K2, card_id: C2, effective_from: '2025-01-01', effective_to: '2025-01-19', is_effective_to_inferred: false}
+        - {card_status_key: K4, card_id: C3, effective_from: '2025-01-01', effective_to: '2025-01-31', is_effective_to_inferred: false}
+
+
+  - name: test_cards_active_inferred_closure
+    model: cards_active
+
+    given:
+      - input: ref('fct_cards')
+        rows:
+          - {card_status_key: K1, card_id: C1, account_id: A1, customer: Customer A, start_date: '2025-01-01', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K2, card_id: C2, account_id: A1, customer: Customer A, start_date: '2025-01-05', end_date: '2025-02-19', is_active: true}
+          - {card_status_key: K3, card_id: C2, account_id: A1, customer: Customer A, start_date: '2025-02-20', end_date: '2100-01-03', is_active: false}
+
+      - input: ref('dim_accounts')
+        rows:
+          - {account_id: A1, status_start_date: '2024-01-01', status_end_date: '2025-01-31', is_account_active: true}
+          - {account_id: A1, status_start_date: '2025-02-01', status_end_date: '2100-01-04', is_account_active: false}
+
+    expect:
+      rows:
+        - {card_status_key: K1, card_id: C1, effective_from: '2025-01-01', effective_to: '2025-01-31', is_effective_to_inferred: true}
+        - {card_status_key: K2, card_id: C2, effective_from: '2025-01-05', effective_to: '2025-01-31', is_effective_to_inferred: true}
+
+
+  - name: test_cards_active_account_reopening
+    model: cards_active
+
+    given:
+      - input: ref('fct_cards')
+        rows:
+          - {card_status_key: K1, card_id: C1, account_id: A1, customer: Customer A, start_date: '2025-01-01', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K2, card_id: C2, account_id: A1, customer: Customer A, start_date: '2025-02-15', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K3, card_id: C3, account_id: A1, customer: Customer A, start_date: '2025-03-05', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K4, card_id: C4, account_id: A1, customer: Customer A, start_date: '2025-05-05', end_date: '2100-01-03', is_active: true}
+
+      - input: ref('dim_accounts')
+        rows:
+          - {account_id: A1, status_start_date: '2024-01-01', status_end_date: '2025-01-31', is_account_active: true}
+          - {account_id: A1, status_start_date: '2025-02-01', status_end_date: '2025-02-28', is_account_active: false}
+          - {account_id: A1, status_start_date: '2025-03-01', status_end_date: '2025-03-31', is_account_active: true}
+          - {account_id: A1, status_start_date: '2025-04-01', status_end_date: '2025-04-30', is_account_active: false}
+          - {account_id: A1, status_start_date: '2025-05-01', status_end_date: '2100-01-04', is_account_active: true}
+
+    expect:
+      rows:
+        - {card_status_key: K1, card_id: C1, effective_from: '2025-01-01', effective_to: '2025-01-31', is_effective_to_inferred: true}
+        - {card_status_key: K3, card_id: C3, effective_from: '2025-03-05', effective_to: '2025-03-31', is_effective_to_inferred: true}
+        - {card_status_key: K4, card_id: C4, effective_from: '2025-05-05', effective_to: '2100-01-03', is_effective_to_inferred: false}
+
+
+##########################
+
+
+  - name: test_cards_active_invalid_creation
+    model: cards_active
+
+    given:
+      - input: ref('fct_cards')
+        rows:
+          - {card_status_key: K1, card_id: C1, account_id: A1, customer: Customer A, start_date: '2025-01-01', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K2, card_id: C2, account_id: A1, customer: Customer A, start_date: '2025-01-02', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K3, card_id: C3, account_id: A2, customer: Customer A, start_date: '2025-01-05', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K4, card_id: C4, account_id: A3, customer: Customer A, start_date: '2025-01-05', end_date: '2100-01-03', is_active: true}
+          - {card_status_key: K5, card_id: C5, account_id: A4, customer: Customer A, start_date: '2025-01-05', end_date: '2100-01-03', is_active: true}
+
+      - input: ref('dim_accounts')
+        rows:
+          - {account_id: A1, status_start_date: '2025-01-02', status_end_date: '2100-01-04', is_account_active: true}
+          - {account_id: A3, status_start_date: '2025-01-01', status_end_date: '2100-01-04', is_account_active: false}
+          - {account_id: A4, status_start_date: '2025-01-01', status_end_date: '2100-01-04', is_account_active: null}
+
+    expect:
+      rows:
+        - {card_status_key: K2, card_id: C2, effective_from: '2025-01-02', effective_to: '2100-01-03', is_effective_to_inferred: false}
+
+
+
+
+  - name: test_cards_active_multiple_status_intervals
+    model: cards_active
+
+    given:
+      - input: ref('fct_cards')
+        rows:
+          - {card_status_key: K1, card_id: C1, account_id: A1, customer: Customer A, start_date: '2025-01-01', end_date: '2025-01-31', is_active: true}
+          - {card_status_key: K2, card_id: C1, account_id: A1, customer: Customer A, start_date: '2025-02-01', end_date: '2025-02-28', is_active: true}
+          - {card_status_key: K3, card_id: C1, account_id: A1, customer: Customer A, start_date: '2025-03-01', end_date: '2100-01-03', is_active: true}
+
+      - input: ref('dim_accounts')
+        rows:
+          - {account_id: A1, status_start_date: '2024-01-01', status_end_date: '2025-02-14', is_account_active: true}
+          - {account_id: A1, status_start_date: '2025-02-15', status_end_date: '2100-01-04', is_account_active: false}
+
+    expect:
+      rows:
+        - {card_status_key: K1, card_id: C1, effective_from: '2025-01-01', effective_to: '2025-01-31', is_effective_to_inferred: false}
+        - {card_status_key: K2, card_id: C1, effective_from: '2025-02-01', effective_to: '2025-02-14', is_effective_to_inferred: true}

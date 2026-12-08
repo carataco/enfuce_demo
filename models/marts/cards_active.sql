@@ -4,60 +4,69 @@
     )
 }}
 
-with accounts_closed as (
-    select account_id, status_start_date as account_status_start_date
+with cards as (
+    select *
+    from {{ ref('fct_cards') }}
+),
+
+accounts as (
+    select *
     from {{ ref('dim_accounts') }}
-    where is_account_active = false
 ),
 
-all_cards as (
-    select card_id, account_id, min(start_date) as card_first_start_date, max(start_date) as card_last_start_date
-    from {{ ref('fct_cards') }}
+card_creation as (
+    select
+        card_id,
+        account_id,
+        min(start_date) as card_created_date
+    from cards
     group by all
 ),
 
-cards_not_closed_w_account_closed as (
-    select card_id, account_id, min(start_date) as card_first_start_date, max(start_date) as card_last_start_date
-    from {{ ref('fct_cards') }}
-    where card_id not in (select card_id from {{ ref('fct_cards') }} where is_active = false) -- cards that were never closed
-    and account_id in (select account_id from accounts_closed) -- cards were the account was closed
-    group by all
+valid_cards as (
+    select distinct
+        c.card_id,
+        c.account_id,
+        c.card_created_date
+    from card_creation c
+    join accounts a
+    on c.account_id = a.account_id
+    and c.card_created_date between a.status_start_date and a.status_end_date
+    and a.is_account_active = true
 ),
 
-cards_effective_to_boundary as (
+card_account_closure as (
     select
         c.card_id,
         c.account_id,
-        c.card_first_start_date as effective_from,
-        c.card_last_start_date,
-        a.account_status_start_date as effective_to,
-        true as is_effective_to_inferred
-    from cards_not_closed_w_account_closed c
-    join accounts_closed a
+        min(a.status_start_date) as account_closed_date
+    from valid_cards c
+    left join accounts a
     on c.account_id = a.account_id
-    qualify row_number() over(partition by a.account_id order by account_status_start_date asc) = 1
+    and a.is_account_active = false
+    and a.status_start_date >= c.card_created_date
+    group by all
 ),
 
-unioned_cards as (
+corrected_cards as (
     select
-        card_id,
-        account_id,
-        effective_from,
-        effective_to,
-        is_effective_to_inferred
-    from cards_effective_to_boundary
-    where effective_to >= effective_from -- filter out accounts that closed before the card was activated
-    union all
-    select
-        card_id,
-        account_id,
-        card_first_start_date as effective_from,
-        card_last_start_date as effective_to,
-        false as is_effective_to_inferred
-    from all_cards
-    where card_id not in (select card_id from cards_effective_to_boundary)
+        c.card_status_key,
+        c.card_id,
+        c.account_id,
+        c.customer,
+        c.start_date as effective_from,
+        case
+            when a.account_closed_date <= c.end_date then dateadd(day, -1, a.account_closed_date)
+            else c.end_date
+        end as effective_to,
+        coalesce(a.account_closed_date <= c.end_date, false) as is_effective_to_inferred
+    from cards c
+    join card_account_closure a
+    on c.card_id = a.card_id
+    and c.account_id = a.account_id
+    where c.is_active = true
 )
 
 select *
-from unioned_cards
-order by effective_from desc
+from corrected_cards
+where effective_from <= effective_to

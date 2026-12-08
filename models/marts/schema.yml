@@ -2,5 +2,25 @@ version: 2
 
 models:
   - name: fct_cards
+    data_tests:
+    - valid_date_interval:
+        arguments:
+          start_column: start_date
+          end_column: end_date
+    - no_overlapping_intervals:
+        arguments:
+          partition_column: card_id
+          start_column: start_date
+          end_column: end_date
 
   - name: dim_accounts
+
+  - name: monthly_active_cards
+
+  - name: cards_active
+    data_tests:
+    - no_overlapping_intervals:
+        arguments:
+          partition_column: card_id
+          start_column: effective_from
+          end_column: effective_to

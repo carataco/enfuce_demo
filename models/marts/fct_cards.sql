@@ -2,7 +2,9 @@
 
 {{
     config(
-        materialized='incremental'
+        materialized='incremental',
+        unique_key = 'card_status_key',
+        merge_update_columns = ['end_date', 'is_active', 'customer'],
     )
 }}
 
@@ -25,8 +27,3 @@ with cards as (
 
 select *
 from cards
-
-{% if is_incremental() %}
-where loaded_at::date >  dateadd(day, -{{ last_n_days }}, current_date())
-and card_status_key not in (select card_status_key from {{ this }})
-{% endif %}
